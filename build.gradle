@@ -21,7 +21,7 @@ repositories {
 }
 
 dependencies {
-    compile(
+    implementation(
             // spring framework
             "org.springframework:spring-beans:$SpringVersion",
             "org.springframework:spring-aop:$SpringVersion",
@@ -33,9 +33,6 @@ dependencies {
             //apache
             "commons-fileupload:commons-fileupload:1.3.2",
             "org.apache.commons:commons-lang3:3.4",//深拷贝
-
-            //jUnit
-            "junit:junit:4.12",
 
             //@NotNull
             "org.jetbrains:annotations:15.0",
@@ -65,14 +62,14 @@ dependencies {
             "ch.qos.logback:logback-core:1.1.7",
             "ch.qos.logback:logback-classic:1.1.7",
     )
-    testCompile(
+    testImplementation(
             //jUnit
             "junit:junit:4.12",
     )
 }
 
 task copyJars(type: Copy) {
-    from configurations.runtime
+    from configurations.runtimeOnly
     into "lib" //复制到lib目录
 }
 
@@ -100,8 +97,8 @@ test {
 
 jacocoTestReport {
     reports {
-        xml.enabled false
-        csv.enabled false
+        xml.required false
+        csv.required false
         html.destination "${buildDir}/jacocoHtml"
     }
 }

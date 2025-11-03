@@ -40,6 +40,14 @@ public class DocxProducer {
 
     private static org.docx4j.wml.ObjectFactory factory = Context.getWmlObjectFactory();
 
+    private static boolean isNullOrEmpty(HashMap<String, String> map) {
+        return map == null || map.isEmpty();
+    }
+
+    private static boolean isNullOrEmpty(List<?> list) {
+        return list == null || list.isEmpty();
+    }
+
     /**
      * 创建Docx的主方法
      *
@@ -414,6 +422,585 @@ public class DocxProducer {
         /*FOSettings foSettings = Docx4J.createFOSettings();
         foSettings.setWmlPackage(wordMLPackage);
         Docx4J.toFO(foSettings, fileOutputStream, Docx4J.FLAG_EXPORT_PREFER_XSL);*/
+    }
+
+    /**
+     * 根据模板和多组参数生成多个Docx文件
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param paragraphParameters 段落参数
+     * @param imageParameters     书签和图片
+     * @param baseSavePath        保存docx的基础路径
+     * @param fileNameTemplate    文件名模板，支持{index}和参数中的字段，如"文件_{index}.docx"或"合同_{客户名称}.docx"
+     * @throws Exception
+     */
+    public static void CreateMultipleDocxFromTemplate(String templatePath,
+                                                      List<HashMap<String, String>> parametersList,
+                                                      HashMap<String, String> paragraphParameters,
+                                                      HashMap<String, String> imageParameters,
+                                                      String baseSavePath,
+                                                      String fileNameTemplate)
+            throws Exception {
+        if (isNullOrEmpty(parametersList)) {
+            log.warn("参数列表为空，没有生成任何文件");
+            return;
+        }
+
+        for (int i = 0; i < parametersList.size(); i++) {
+            HashMap<String, String> parameters = parametersList.get(i);
+            String savePath = generateFileName(baseSavePath, fileNameTemplate, parameters, i);
+            CreateDocxFromTemplate(templatePath, parameters, paragraphParameters, imageParameters, savePath);
+            log.info("生成Docx文件成功: {}", savePath);
+        }
+    }
+
+    /**
+     * 根据模板和多组参数生成多个Docx文件
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param paragraphParameters 段落参数
+     * @param imageParameters     书签和图片
+     * @param baseSavePath        保存docx的基础路径
+     * @throws Exception
+     */
+    public static void CreateMultipleDocxFromTemplate(String templatePath,
+                                                      List<HashMap<String, String>> parametersList,
+                                                      HashMap<String, String> paragraphParameters,
+                                                      HashMap<String, String> imageParameters,
+                                                      String baseSavePath)
+            throws Exception {
+        CreateMultipleDocxFromTemplate(templatePath, parametersList, paragraphParameters, imageParameters, baseSavePath, "文件_{index}.docx");
+    }
+
+    /**
+     * 根据模板和多组参数生成多个Docx文件
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param paragraphParameters 段落参数
+     * @param baseSavePath        保存docx的基础路径
+     * @param fileNameTemplate    文件名模板，支持{index}和参数中的字段，如"文件_{index}.docx"或"合同_{客户名称}.docx"
+     * @throws Exception
+     */
+    public static void CreateMultipleDocxFromTemplate(String templatePath,
+                                                      List<HashMap<String, String>> parametersList,
+                                                      HashMap<String, String> paragraphParameters,
+                                                      String baseSavePath,
+                                                      String fileNameTemplate)
+            throws Exception {
+        CreateMultipleDocxFromTemplate(templatePath, parametersList, paragraphParameters, null, baseSavePath, fileNameTemplate);
+    }
+
+    /**
+     * 根据模板和多组参数生成多个Docx文件
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param baseSavePath        保存docx的基础路径
+     * @param fileNameTemplate    文件名模板，支持{index}和参数中的字段，如"文件_{index}.docx"或"合同_{客户名称}.docx"
+     * @throws Exception
+     */
+    public static void CreateMultipleDocxFromTemplate(String templatePath,
+                                                      List<HashMap<String, String>> parametersList,
+                                                      String baseSavePath,
+                                                      String fileNameTemplate)
+            throws Exception {
+        CreateMultipleDocxFromTemplate(templatePath, parametersList, null, null, baseSavePath, fileNameTemplate);
+    }
+
+    /**
+     * 根据模板和多组参数生成多个Docx文件
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param baseSavePath        保存docx的基础路径
+     * @throws Exception
+     */
+    public static void CreateMultipleDocxFromTemplate(String templatePath,
+                                                      List<HashMap<String, String>> parametersList,
+                                                      String baseSavePath)
+            throws Exception {
+        CreateMultipleDocxFromTemplate(templatePath, parametersList, null, null, baseSavePath, "文件_{index}.docx");
+    }
+
+    /**
+     * 根据模板和多组参数生成多个PDF文件
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param paragraphParameters 段落参数
+     * @param imageParameters     书签和图片
+     * @param baseSavePath        保存pdf的基础路径
+     * @param fileNameTemplate    文件名模板，支持{index}和参数中的字段，如"文件_{index}.pdf"或"合同_{客户名称}.pdf"
+     * @throws Exception
+     */
+    public static void CreateMultiplePDFFromDocxTemplate(String templatePath,
+                                                         List<HashMap<String, String>> parametersList,
+                                                         HashMap<String, String> paragraphParameters,
+                                                         HashMap<String, String> imageParameters,
+                                                         String baseSavePath,
+                                                         String fileNameTemplate)
+            throws Exception {
+        if (isNullOrEmpty(parametersList)) {
+            log.warn("参数列表为空，没有生成任何文件");
+            return;
+        }
+
+        for (int i = 0; i < parametersList.size(); i++) {
+            HashMap<String, String> parameters = parametersList.get(i);
+            String savePath = generateFileName(baseSavePath, fileNameTemplate, parameters, i);
+            CreatePDFFromDocxTemplate(templatePath, parameters, paragraphParameters, imageParameters, savePath);
+            log.info("生成PDF文件成功: {}", savePath);
+        }
+    }
+
+    /**
+     * 根据模板和多组参数生成多个PDF文件
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param paragraphParameters 段落参数
+     * @param imageParameters     书签和图片
+     * @param baseSavePath        保存pdf的基础路径
+     * @throws Exception
+     */
+    public static void CreateMultiplePDFFromDocxTemplate(String templatePath,
+                                                         List<HashMap<String, String>> parametersList,
+                                                         HashMap<String, String> paragraphParameters,
+                                                         HashMap<String, String> imageParameters,
+                                                         String baseSavePath)
+            throws Exception {
+        CreateMultiplePDFFromDocxTemplate(templatePath, parametersList, paragraphParameters, imageParameters, baseSavePath, "文件_{index}.pdf");
+    }
+
+    /**
+     * 根据模板和多组参数生成多个PDF文件
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param paragraphParameters 段落参数
+     * @param baseSavePath        保存pdf的基础路径
+     * @param fileNameTemplate    文件名模板，支持{index}和参数中的字段，如"文件_{index}.pdf"或"合同_{客户名称}.pdf"
+     * @throws Exception
+     */
+    public static void CreateMultiplePDFFromDocxTemplate(String templatePath,
+                                                         List<HashMap<String, String>> parametersList,
+                                                         HashMap<String, String> paragraphParameters,
+                                                         String baseSavePath,
+                                                         String fileNameTemplate)
+            throws Exception {
+        CreateMultiplePDFFromDocxTemplate(templatePath, parametersList, paragraphParameters, null, baseSavePath, fileNameTemplate);
+    }
+
+    /**
+     * 根据模板和多组参数生成多个PDF文件
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param baseSavePath        保存pdf的基础路径
+     * @param fileNameTemplate    文件名模板，支持{index}和参数中的字段，如"文件_{index}.pdf"或"合同_{客户名称}.pdf"
+     * @throws Exception
+     */
+    public static void CreateMultiplePDFFromDocxTemplate(String templatePath,
+                                                         List<HashMap<String, String>> parametersList,
+                                                         String baseSavePath,
+                                                         String fileNameTemplate)
+            throws Exception {
+        CreateMultiplePDFFromDocxTemplate(templatePath, parametersList, null, null, baseSavePath, fileNameTemplate);
+    }
+
+    /**
+     * 根据模板和多组参数生成多个PDF文件
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param baseSavePath        保存pdf的基础路径
+     * @throws Exception
+     */
+    public static void CreateMultiplePDFFromDocxTemplate(String templatePath,
+                                                         List<HashMap<String, String>> parametersList,
+                                                         String baseSavePath)
+            throws Exception {
+        CreateMultiplePDFFromDocxTemplate(templatePath, parametersList, null, null, baseSavePath, "文件_{index}.pdf");
+    }
+
+    /**
+     * 根据模板和多组参数生成多个文件，支持docx和pdf格式
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param paragraphParameters 段落参数
+     * @param imageParameters     书签和图片
+     * @param baseSavePath        保存文件的基础路径
+     * @param fileNameTemplate    文件名模板，支持{index}和参数中的字段
+     * @param outputFormat        输出格式，"docx"或"pdf"
+     * @throws Exception
+     */
+    public static void CreateMultipleFilesFromTemplate(String templatePath,
+                                                       List<HashMap<String, String>> parametersList,
+                                                       HashMap<String, String> paragraphParameters,
+                                                       HashMap<String, String> imageParameters,
+                                                       String baseSavePath,
+                                                       String fileNameTemplate,
+                                                       String outputFormat)
+            throws Exception {
+        if (isNullOrEmpty(parametersList)) {
+            log.warn("参数列表为空，没有生成任何文件");
+            return;
+        }
+
+        String format = StringUtils.lowerCase(outputFormat);
+        for (int i = 0; i < parametersList.size(); i++) {
+            HashMap<String, String> parameters = parametersList.get(i);
+            String savePath = generateFileName(baseSavePath, fileNameTemplate, parameters, i);
+            
+            if ("pdf".equals(format)) {
+                CreatePDFFromDocxTemplate(templatePath, parameters, paragraphParameters, imageParameters, savePath);
+                log.info("生成PDF文件成功: {}", savePath);
+            } else {
+                CreateDocxFromTemplate(templatePath, parameters, paragraphParameters, imageParameters, savePath);
+                log.info("生成Docx文件成功: {}", savePath);
+            }
+        }
+    }
+
+    /**
+     * 根据模板和多组参数生成多个文件，支持docx和pdf格式
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param paragraphParameters 段落参数
+     * @param imageParameters     书签和图片
+     * @param baseSavePath        保存文件的基础路径
+     * @param outputFormat        输出格式，"docx"或"pdf"
+     * @throws Exception
+     */
+    public static void CreateMultipleFilesFromTemplate(String templatePath,
+                                                       List<HashMap<String, String>> parametersList,
+                                                       HashMap<String, String> paragraphParameters,
+                                                       HashMap<String, String> imageParameters,
+                                                       String baseSavePath,
+                                                       String outputFormat)
+            throws Exception {
+        String defaultTemplate = "pdf".equals(StringUtils.lowerCase(outputFormat)) ? "文件_{index}.pdf" : "文件_{index}.docx";
+        CreateMultipleFilesFromTemplate(templatePath, parametersList, paragraphParameters, imageParameters, baseSavePath, defaultTemplate, outputFormat);
+    }
+
+    /**
+     * 根据模板和多组参数生成多个文件，支持docx和pdf格式
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param paragraphParameters 段落参数
+     * @param baseSavePath        保存文件的基础路径
+     * @param fileNameTemplate    文件名模板，支持{index}和参数中的字段
+     * @param outputFormat        输出格式，"docx"或"pdf"
+     * @throws Exception
+     */
+    public static void CreateMultipleFilesFromTemplate(String templatePath,
+                                                       List<HashMap<String, String>> parametersList,
+                                                       HashMap<String, String> paragraphParameters,
+                                                       String baseSavePath,
+                                                       String fileNameTemplate,
+                                                       String outputFormat)
+            throws Exception {
+        CreateMultipleFilesFromTemplate(templatePath, parametersList, paragraphParameters, null, baseSavePath, fileNameTemplate, outputFormat);
+    }
+
+    /**
+     * 根据模板和多组参数生成多个文件，支持docx和pdf格式
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param baseSavePath        保存文件的基础路径
+     * @param fileNameTemplate    文件名模板，支持{index}和参数中的字段
+     * @param outputFormat        输出格式，"docx"或"pdf"
+     * @throws Exception
+     */
+    public static void CreateMultipleFilesFromTemplate(String templatePath,
+                                                       List<HashMap<String, String>> parametersList,
+                                                       String baseSavePath,
+                                                       String fileNameTemplate,
+                                                       String outputFormat)
+            throws Exception {
+        CreateMultipleFilesFromTemplate(templatePath, parametersList, null, null, baseSavePath, fileNameTemplate, outputFormat);
+    }
+
+    /**
+     * 根据模板和多组参数生成多个文件，支持docx和pdf格式
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param baseSavePath        保存文件的基础路径
+     * @param outputFormat        输出格式，"docx"或"pdf"
+     * @throws Exception
+     */
+    public static void CreateMultipleFilesFromTemplate(String templatePath,
+                                                       List<HashMap<String, String>> parametersList,
+                                                       String baseSavePath,
+                                                       String outputFormat)
+            throws Exception {
+        String defaultTemplate = "pdf".equals(StringUtils.lowerCase(outputFormat)) ? "文件_{index}.pdf" : "文件_{index}.docx";
+        CreateMultipleFilesFromTemplate(templatePath, parametersList, null, null, baseSavePath, defaultTemplate, outputFormat);
+    }
+
+    /**
+     * 生成文件名
+     *
+     * @param baseSavePath    基础路径
+     * @param fileNameTemplate 文件名模板
+     * @param parameters      参数
+     * @param index           索引
+     * @return 完整的文件路径
+     */
+    private static String generateFileName(String baseSavePath, String fileNameTemplate, HashMap<String, String> parameters, int index) {
+        // 替换模板中的{index}
+        String fileName = fileNameTemplate.replace("{index}", String.valueOf(index + 1));
+        // 替换参数中的字段
+        if (parameters != null) {
+            for (Map.Entry<String, String> entry : parameters.entrySet()) {
+                fileName = fileName.replace("{" + entry.getKey() + "}", entry.getValue());
+            }
+        }
+        // 确保基础路径存在
+        File baseDir = new File(baseSavePath);
+        if (!baseDir.exists()) {
+            baseDir.mkdirs();
+        }
+        // 拼接完整路径
+        return baseSavePath + File.separator + fileName;
+    }
+
+    /**
+     * 根据模板和多组参数生成多个Docx文件
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param paragraphParameters 段落参数
+     * @param imageParameters     书签和图片
+     * @param baseSavePath        保存docx的基础路径
+     * @param fileNameTemplate    文件名模板，支持{index}和参数中的字段，如"文件_{index}.docx"或"合同_{客户名称}.docx"
+     * @throws Exception
+     */
+    public static void CreateMultipleDocxFromTemplate(String templatePath,
+                                                      List<HashMap<String, String>> parametersList,
+                                                      HashMap<String, String> paragraphParameters,
+                                                      HashMap<String, String> imageParameters,
+                                                      String baseSavePath,
+                                                      String fileNameTemplate)
+            throws Exception {
+        if (isNullOrEmpty(parametersList)) {
+            log.warn("参数列表为空，没有生成任何文件");
+            return;
+        }
+
+        for (int i = 0; i < parametersList.size(); i++) {
+            HashMap<String, String> parameters = parametersList.get(i);
+            String savePath = generateFileName(baseSavePath, fileNameTemplate, parameters, i);
+            CreateDocxFromTemplate(templatePath, parameters, paragraphParameters, imageParameters, savePath);
+            log.info("生成Docx文件成功: {}", savePath);
+        }
+    }
+
+    /**
+     * 根据模板和多组参数生成多个Docx文件（简化版，不需要段落参数和图片参数）
+     *
+     * @param templatePath     模板docx路径
+     * @param parametersList   多组参数和值
+     * @param baseSavePath     保存docx的基础路径
+     * @param fileNameTemplate 文件名模板
+     * @throws Exception
+     */
+    public static void CreateMultipleDocxFromTemplate(String templatePath,
+                                                      List<HashMap<String, String>> parametersList,
+                                                      String baseSavePath,
+                                                      String fileNameTemplate)
+            throws Exception {
+        CreateMultipleDocxFromTemplate(templatePath, parametersList, null, null, baseSavePath, fileNameTemplate);
+    }
+
+    /**
+     * 根据模板和多组参数生成多个Docx文件（简化版，使用默认文件名模板）
+     *
+     * @param templatePath     模板docx路径
+     * @param parametersList   多组参数和值
+     * @param baseSavePath     保存docx的基础路径
+     * @throws Exception
+     */
+    public static void CreateMultipleDocxFromTemplate(String templatePath,
+                                                      List<HashMap<String, String>> parametersList,
+                                                      String baseSavePath)
+            throws Exception {
+        CreateMultipleDocxFromTemplate(templatePath, parametersList, null, null, baseSavePath, "文件_{index}.docx");
+    }
+
+    /**
+     * 根据模板和多组参数生成多个PDF文件
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param paragraphParameters 段落参数
+     * @param imageParameters     书签和图片
+     * @param baseSavePath        保存pdf的基础路径
+     * @param fileNameTemplate    文件名模板，支持{index}和参数中的字段，如"文件_{index}.pdf"或"合同_{客户名称}.pdf"
+     * @throws Exception
+     */
+    public static void CreateMultiplePDFFromDocxTemplate(String templatePath,
+                                                         List<HashMap<String, String>> parametersList,
+                                                         HashMap<String, String> paragraphParameters,
+                                                         HashMap<String, String> imageParameters,
+                                                         String baseSavePath,
+                                                         String fileNameTemplate)
+            throws Exception {
+        if (isNullOrEmpty(parametersList)) {
+            log.warn("参数列表为空，没有生成任何文件");
+            return;
+        }
+
+        for (int i = 0; i < parametersList.size(); i++) {
+            HashMap<String, String> parameters = parametersList.get(i);
+            String savePath = generateFileName(baseSavePath, fileNameTemplate, parameters, i);
+            CreatePDFFromDocxTemplate(templatePath, parameters, paragraphParameters, imageParameters, savePath);
+            log.info("生成PDF文件成功: {}", savePath);
+        }
+    }
+
+    /**
+     * 根据模板和多组参数生成多个PDF文件（简化版，不需要段落参数和图片参数）
+     *
+     * @param templatePath     模板docx路径
+     * @param parametersList   多组参数和值
+     * @param baseSavePath     保存pdf的基础路径
+     * @param fileNameTemplate 文件名模板
+     * @throws Exception
+     */
+    public static void CreateMultiplePDFFromDocxTemplate(String templatePath,
+                                                         List<HashMap<String, String>> parametersList,
+                                                         String baseSavePath,
+                                                         String fileNameTemplate)
+            throws Exception {
+        CreateMultiplePDFFromDocxTemplate(templatePath, parametersList, null, null, baseSavePath, fileNameTemplate);
+    }
+
+    /**
+     * 根据模板和多组参数生成多个PDF文件（简化版，使用默认文件名模板）
+     *
+     * @param templatePath     模板docx路径
+     * @param parametersList   多组参数和值
+     * @param baseSavePath     保存pdf的基础路径
+     * @throws Exception
+     */
+    public static void CreateMultiplePDFFromDocxTemplate(String templatePath,
+                                                         List<HashMap<String, String>> parametersList,
+                                                         String baseSavePath)
+            throws Exception {
+        CreateMultiplePDFFromDocxTemplate(templatePath, parametersList, null, null, baseSavePath, "文件_{index}.pdf");
+    }
+
+    /**
+     * 根据模板和多组参数生成多个文件，支持docx和pdf格式
+     *
+     * @param templatePath        模板docx路径
+     * @param parametersList      多组参数和值
+     * @param paragraphParameters 段落参数
+     * @param imageParameters     书签和图片
+     * @param baseSavePath        保存文件的基础路径
+     * @param fileNameTemplate    文件名模板，支持{index}和参数中的字段
+     * @param outputFormat        输出格式，"docx"或"pdf"
+     * @throws Exception
+     */
+    public static void CreateMultipleFilesFromTemplate(String templatePath,
+                                                       List<HashMap<String, String>> parametersList,
+                                                       HashMap<String, String> paragraphParameters,
+                                                       HashMap<String, String> imageParameters,
+                                                       String baseSavePath,
+                                                       String fileNameTemplate,
+                                                       String outputFormat)
+            throws Exception {
+        if (isNullOrEmpty(parametersList)) {
+            log.warn("参数列表为空，没有生成任何文件");
+            return;
+        }
+
+        String format = StringUtils.lowerCase(outputFormat);
+        for (int i = 0; i < parametersList.size(); i++) {
+            HashMap<String, String> parameters = parametersList.get(i);
+            String savePath = generateFileName(baseSavePath, fileNameTemplate, parameters, i);
+            
+            if ("pdf".equals(format)) {
+                CreatePDFFromDocxTemplate(templatePath, parameters, paragraphParameters, imageParameters, savePath);
+                log.info("生成PDF文件成功: {}", savePath);
+            } else {
+                CreateDocxFromTemplate(templatePath, parameters, paragraphParameters, imageParameters, savePath);
+                log.info("生成Docx文件成功: {}", savePath);
+            }
+        }
+    }
+
+    /**
+     * 根据模板和多组参数生成多个文件（简化版，不需要段落参数和图片参数）
+     *
+     * @param templatePath     模板docx路径
+     * @param parametersList   多组参数和值
+     * @param baseSavePath     保存文件的基础路径
+     * @param fileNameTemplate 文件名模板
+     * @param outputFormat     输出格式，"docx"或"pdf"
+     * @throws Exception
+     */
+    public static void CreateMultipleFilesFromTemplate(String templatePath,
+                                                       List<HashMap<String, String>> parametersList,
+                                                       String baseSavePath,
+                                                       String fileNameTemplate,
+                                                       String outputFormat)
+            throws Exception {
+        CreateMultipleFilesFromTemplate(templatePath, parametersList, null, null, baseSavePath, fileNameTemplate, outputFormat);
+    }
+
+    /**
+     * 根据模板和多组参数生成多个文件（简化版，使用默认文件名模板）
+     *
+     * @param templatePath     模板docx路径
+     * @param parametersList   多组参数和值
+     * @param baseSavePath     保存文件的基础路径
+     * @param outputFormat     输出格式，"docx"或"pdf"
+     * @throws Exception
+     */
+    public static void CreateMultipleFilesFromTemplate(String templatePath,
+                                                       List<HashMap<String, String>> parametersList,
+                                                       String baseSavePath,
+                                                       String outputFormat)
+            throws Exception {
+        String defaultTemplate = "pdf".equals(StringUtils.lowerCase(outputFormat)) ? "文件_{index}.pdf" : "文件_{index}.docx";
+        CreateMultipleFilesFromTemplate(templatePath, parametersList, null, null, baseSavePath, defaultTemplate, outputFormat);
+    }
+
+    /**
+     * 生成文件名
+     *
+     * @param baseSavePath    基础路径
+     * @param fileNameTemplate 文件名模板
+     * @param parameters      参数
+     * @param index           索引
+     * @return 完整的文件路径
+     */
+    private static String generateFileName(String baseSavePath, String fileNameTemplate, HashMap<String, String> parameters, int index) {
+        // 替换模板中的{index}
+        String fileName = fileNameTemplate.replace("{index}", String.valueOf(index + 1));
+        // 替换参数中的字段
+        if (parameters != null) {
+            for (Map.Entry<String, String> entry : parameters.entrySet()) {
+                fileName = fileName.replace("{" + entry.getKey() + "}", entry.getValue());
+            }
+        }
+        // 确保基础路径存在
+        File baseDir = new File(baseSavePath);
+        if (!baseDir.exists()) {
+            baseDir.mkdirs();
+        }
+        // 拼接完整路径
+        return baseSavePath + File.separator + fileName;
     }
 
 
